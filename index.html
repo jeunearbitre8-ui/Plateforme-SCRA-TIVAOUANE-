@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCRA TIVAOUANE - Plateforme de Désignation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 900px;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .link-btn {
+            text-align: center;
+            margin-top: 20px;
+            color: #2a5298;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .dashboard {
+            padding: 20px;
+        }
+
+        .welcome {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .match-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .match-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .match-info {
+            margin-bottom: 10px;
+        }
+
+        .match-info strong {
+            color: #2a5298;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-accepted {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-declined {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-small {
+            padding: 8px 20px;
+            font-size: 14px;
+            width: auto;
+        }
+
+        .btn-accept {
+            background: #28a745;
+        }
+
+        .btn-decline {
+            background: #dc3545;
+        }
+
+        .designation-form {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 8px 20px;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid white;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚽ SCRA TIVAOUANE</h1>
+            <p>Plateforme de Désignation d'Arbitres</p>
+        </div>
+
+        <!-- Page de Connexion -->
+        <div id="loginPage" class="content">
+            <h2 style="margin-bottom: 30px; color: #2a5298;">Connexion</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn">Se connecter</button>
+            </form>
+            <div class="link-btn" onclick="showRegister()">Pas encore inscrit ? S'inscrire</div>
+        </div>
+
+        <!-- Page d'Inscription -->
+        <div id="registerPage" class="content hidden">
+            <h2 style="margin-bottom: 30px; color: #2a5298;">Inscription</h2>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label>Prénom</label>
+                    <input type="text" id="regPrenom" required>
+                </div>
+                <div class="form-group">
+                    <label>Nom</label>
+                    <input type="text" id="regNom" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="regEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <input type="password" id="regPassword" required>
+                </div>
+                <div class="form-group">
+                    <label>Numéro de téléphone (WhatsApp)</label>
+                    <input type="tel" id="regTel" placeholder="ex: 771234567" required>
+                </div>
+                <div class="form-group">
+                    <label>Localité</label>
+                    <input type="text" id="regLocalite" required>
+                </div>
+                <div class="form-group">
+                    <label>Type d'utilisateur</label>
+                    <select id="regType" onchange="toggleGrade()" required>
+                        <option value="">Choisir...</option>
+                        <option value="arbitre">Arbitre</option>
+                        <option value="superviseur">Superviseur de match</option>
+                        <option value="designateur">Désignateur de match</option>
+                    </select>
+                </div>
+                <div class="form-group hidden" id="gradeGroup">
+                    <label>Grade d'arbitre</label>
+                    <select id="regGrade">
+                        <option value="eleve">Élève</option>
+                        <option value="district">District</option>
+                        <option value="ligue">Ligue</option>
+                        <option value="federale">Fédérale</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn">S'inscrire</button>
+            </form>
+            <div class="link-btn" onclick="showLogin()">Déjà inscrit ? Se connecter</div>
+        </div>
+
+        <!-- Dashboard Arbitre/Superviseur -->
+        <div id="arbitreDashboard" class="content hidden">
+            <div class="header" style="position: relative;">
+                <button class="logout-btn" onclick="logout()">Déconnexion</button>
+            </div>
+            <div class="dashboard">
+                <div class="welcome">
+                    <h2 id="welcomeMessage"></h2>
+                    <p id="userInfo"></p>
+                </div>
+                <h3 style="margin-bottom: 20px; color: #2a5298;">Mes Matchs</h3>
+                <div id="matchList"></div>
+            </div>
+        </div>
+
+        <!-- Dashboard Désignateur -->
+        <div id="designateurDashboard" class="content hidden">
+            <div class="header" style="position: relative;">
+                <button class="logout-btn" onclick="logout()">Déconnexion</button>
+            </div>
+            <div class="dashboard">
+                <div class="welcome">
+                    <h2 id="welcomeMessageDes"></h2>
+                    <p>Gérez les désignations d'arbitres</p>
+                </div>
+                
+                <div class="designation-form">
+                    <h3 style="margin-bottom: 20px; color: #2a5298;">Nouvelle Désignation</h3>
+                    <form id="designationForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Équipe Domicile</label>
+                                <input type="text" id="equipeA" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Équipe Visiteur</label>
+                                <input type="text" id="equipeB" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Date et Heure</label>
+                                <input type="datetime-local" id="dateMatch" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Stade</label>
+                                <input type="text" id="stade" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Arbitre Central</label>
+                            <select id="arbitreCentral" required></select>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Arbitre Assistant 1</label>
+                                <select id="assistant1" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label>Arbitre Assistant 2</label>
+                                <select id="assistant2" required></select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Quatrième Arbitre</label>
+                                <select id="quatrieme" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label>Superviseur</label>
+                                <select id="superviseur" required></select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn">Créer la Désignation</button>
+                    </form>
+                </div>
+
+                <h3 style="margin-bottom: 20px; color: #2a5298;">Toutes les Désignations</h3>
+                <div id="allMatchList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+
+        // Fonctions de stockage partagé
+        async function saveUser(user) {
+            try {
+                const key = `user:${user.email}`;
+                await window.storage.set(key, JSON.stringify(user), true);
+                return true;
+            } catch (error) {
+                console.error('Erreur sauvegarde utilisateur:', error);
+                return false;
+            }
+        }
+
+        async function getUser(email) {
+            try {
+                const result = await window.storage.get(`user:${email}`, true);
+                return result ? JSON.parse(result.value) : null;
+            } catch (error) {
+                return null;
+            }
+        }
+
+        async function getAllUsers() {
+            try {
+                const result = await window.storage.list('user:', true);
+                const users = [];
+                for (const key of result.keys) {
+                    try {
+                        const userData = await window.storage.get(key, true);
+                        if (userData) {
+                            users.push(JSON.parse(userData.value));
+                        }
+                    } catch (e) {
+                        console.error('Erreur lecture utilisateur:', e);
+                    }
+                }
+                return users;
+            } catch (error) {
+                console.error('Erreur liste utilisateurs:', error);
+                return [];
+            }
+        }
+
+        async function saveMatch(match) {
+            try {
+                const key = `match:${match.id}`;
+                await window.storage.set(key, JSON.stringify(match), true);
+                return true;
+            } catch (error) {
+                console.error('Erreur sauvegarde match:', error);
+                return false;
+            }
+        }
+
+        async function getAllMatches() {
+            try {
+                const result = await window.storage.list('match:', true);
+                const matches = [];
+                for (const key of result.keys) {
+                    try {
+                        const matchData = await window.storage.get(key, true);
+                        if (matchData) {
+                            matches.push(JSON.parse(matchData.value));
+                        }
+                    } catch (e) {
+                        console.error('Erreur lecture match:', e);
+                    }
+                }
+                return matches;
+            } catch (error) {
+                console.error('Erreur liste matchs:', error);
+                return [];
+            }
+        }
+
+        async function getNextMatchId() {
+            try {
+                const result = await window.storage.get('match_counter', true);
+                const current = result ? parseInt(result.value) : 0;
+                const next = current + 1;
+                await window.storage.set('match_counter', next.toString(), true);
+                return next;
+            } catch (error) {
+                return Date.now();
+            }
+        }
+
+        // Afficher/Masquer pages
+        function showLogin() {
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('registerPage').classList.add('hidden');
+        }
+
+        function showRegister() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('registerPage').classList.remove('hidden');
+        }
+
+        function toggleGrade() {
+            const type = document.getElementById('regType').value;
+            const gradeGroup = document.getElementById('gradeGroup');
+            gradeGroup.classList.toggle('hidden', type !== 'arbitre');
+        }
+
+        // Inscription
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Inscription en cours...';
+            
+            const type = document.getElementById('regType').value;
+            
+            if (!type) {
+                alert('Veuillez sélectionner un type d\'utilisateur');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'S\'inscrire';
+                return;
+            }
+            
+            const email = document.getElementById('regEmail').value;
+            const existingUser = await getUser(email);
+            
+            if (existingUser) {
+                alert('Cet email est déjà utilisé');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'S\'inscrire';
+                return;
+            }
+            
+            const user = {
+                prenom: document.getElementById('regPrenom').value,
+                nom: document.getElementById('regNom').value,
+                email: email,
+                password: document.getElementById('regPassword').value,
+                telephone: document.getElementById('regTel').value,
+                localite: document.getElementById('regLocalite').value,
+                type: type,
+                grade: type === 'arbitre' ? document.getElementById('regGrade').value : null
+            };
+
+            const success = await saveUser(user);
+            
+            if (success) {
+                alert('Inscription réussie ! Vous pouvez maintenant vous connecter.');
+                document.getElementById('registerForm').reset();
+                document.getElementById('gradeGroup').classList.add('hidden');
+                showLogin();
+            } else {
+                alert('Erreur lors de l\'inscription. Veuillez réessayer.');
+            }
+            
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'S\'inscrire';
+        });
+
+        // Connexion
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Connexion...';
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            const user = await getUser(email);
+            
+            if (!user || user.password !== password) {
+                alert('Email ou mot de passe incorrect');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Se connecter';
+                return;
+            }
+
+            currentUser = user;
+            
+            document.getElementById('loginPage').classList.add('hidden');
+            
+            if (user.type === 'designateur') {
+                await showDesignateurDashboard();
+            } else {
+                await showArbitreDashboard();
+            }
+            
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Se connecter';
+        });
+
+        async function showArbitreDashboard() {
+            document.getElementById('arbitreDashboard').classList.remove('hidden');
+            document.getElementById('welcomeMessage').textContent = `Bienvenue ${currentUser.prenom} ${currentUser.nom}`;
+            document.getElementById('userInfo').textContent = `${currentUser.type.charAt(0).toUpperCase() + currentUser.type.slice(1)}${currentUser.grade ? ' - Grade: ' + currentUser.grade : ''} - ${currentUser.localite}`;
+            await loadUserMatches();
+        }
+
+        async function showDesignateurDashboard() {
+            document.getElementById('designateurDashboard').classList.remove('hidden');
+            document.getElementById('welcomeMessageDes').textContent = `Bienvenue ${currentUser.prenom} ${currentUser.nom}`;
+            await loadArbitresList();
+            await loadAllMatchesDesignateur();
+        }
+
+        async function loadArbitresList() {
+            const users = await getAllUsers();
+            const selects = ['arbitreCentral', 'assistant1', 'assistant2', 'quatrieme', 'superviseur'];
+            
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                select.innerHTML = '<option value="">Choisir...</option>';
+                
+                users.forEach(user => {
+                    if ((selectId === 'superviseur' && user.type === 'superviseur') || 
+                        (selectId !== 'superviseur' && user.type === 'arbitre')) {
+                        const option = document.createElement('option');
+                        option.value = user.email;
+                        option.textContent = `${user.prenom} ${user.nom}${user.grade ? ' (' + user.grade + ')' : ''} - ${user.localite}`;
+                        select.appendChild(option);
+                    }
+                });
+            });
+        }
+
+        document.getElementById('designationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Création en cours...';
+            
+            const matchId = await getNextMatchId();
+            
+            const match = {
+                id: matchId,
+                equipeA: document.getElementById('equipeA').value,
+                equipeB: document.getElementById('equipeB').value,
+                date: document.getElementById('dateMatch').value,
+                stade: document.getElementById('stade').value,
+                arbitreCentral: document.getElementById('arbitreCentral').value,
+                assistant1: document.getElementById('assistant1').value,
+                assistant2: document.getElementById('assistant2').value,
+                quatrieme: document.getElementById('quatrieme').value,
+                superviseur: document.getElementById('superviseur').value,
+                statuses: {}
+            };
+
+            [match.arbitreCentral, match.assistant1, match.assistant2, match.quatrieme, match.superviseur].forEach(email => {
+                match.statuses[email] = 'en_attente';
+            });
+
+            const success = await saveMatch(match);
+            
+            if (success) {
+                await sendWhatsAppNotifications(match);
+                alert('Désignation créée avec succès ! Les notifications WhatsApp ont été envoyées.');
+                document.getElementById('designationForm').reset();
+                await loadAllMatchesDesignateur();
+            } else {
+                alert('Erreur lors de la création. Veuillez réessayer.');
+            }
+            
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Créer la Désignation';
+        });
+
+        async function sendWhatsAppNotifications(match) {
+            const message = encodeURIComponent(
+                `🏆 SCRA TIVAOUANE - Nouvelle Désignation\n\n` +
+                `Vous êtes désigné pour un match :\n` +
+                `⚽ ${match.equipeA} vs ${match.equipeB}\n` +
+                `📅 ${new Date(match.date).toLocaleString('fr-FR')}\n` +
+                `🏟️ Stade: ${match.stade}\n\n` +
+                `Veuillez vous connecter sur la plateforme pour confirmer votre disponibilité.`
+            );
+
+            const emails = [match.arbitreCentral, match.assistant1, match.assistant2, match.quatrieme, match.superviseur];
+            
+            for (const email of emails) {
+                const user = await getUser(email);
+                if (user && user.telephone) {
+                    let phone = user.telephone.replace(/\s+/g, '');
+                    
+                    if (!phone.startsWith('+')) {
+                        if (phone.startsWith('221')) {
+                            phone = '+' + phone;
+                        } else if (phone.startsWith('0')) {
+                            phone = '+221' + phone.substring(1);
+                        } else {
+                            phone = '+221' + phone;
+                        }
+                    }
+                    
+                    const whatsappUrl = `https://wa.me/${phone}?text=${message}`;
+                    window.open(whatsappUrl, '_blank');
+                }
+            }
+        }
+
+        async function loadUserMatches() {
+            const container = document.getElementById('matchList');
+            container.innerHTML = '<div class="loading">Chargement des matchs...</div>';
+
+            const allMatches = await getAllMatches();
+            const userMatches = allMatches.filter(m => 
+                m.arbitreCentral === currentUser.email ||
+                m.assistant1 === currentUser.email ||
+                m.assistant2 === currentUser.email ||
+                m.quatrieme === currentUser.email ||
+                m.superviseur === currentUser.email
+            );
+
+            container.innerHTML = '';
+
+            if (userMatches.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666;">Aucun match assigné</p>';
+                return;
+            }
+
+            for (const match of userMatches) {
+                const role = getRole(match, currentUser.email);
+                const status = match.statuses[currentUser.email];
+                
+                const card = document.createElement('div');
+                card.className = 'match-card';
+                card.innerHTML = `
+                    <div class="match-header">
+                        <h3>${match.equipeA} vs ${match.equipeB}</h3>
+                        <span class="status-badge status-${status === 'en_attente' ? 'pending' : status === 'accepte' ? 'accepted' : 'declined'}">
+                            ${status === 'en_attente' ? 'En attente' : status === 'accepte' ? 'Accepté' : 'Refusé'}
+                        </span>
+                    </div>
+                    <div class="match-info"><strong>Rôle:</strong> ${role}</div>
+                    <div class="match-info"><strong>Date:</strong> ${new Date(match.date).toLocaleString('fr-FR')}</div>
+                    <div class="match-info"><strong>Stade:</strong> ${match.stade}</div>
+                    ${status === 'en_attente' ? `
+                        <div class="action-buttons">
+                            <button class="btn btn-small btn-accept" onclick="respondMatch(${match.id}, 'accepte')">Disponible</button>
+                            <button class="btn btn-small btn-decline" onclick="respondMatch(${match.id}, 'refuse')">Indisponible</button>
+                        </div>
+                    ` : ''}
+                `;
+                container.appendChild(card);
+            }
+        }
+
+        async function loadAllMatchesDesignateur() {
+            const container = document.getElementById('allMatchList');
+            container.innerHTML = '<div class="loading">Chargement des désignations...</div>';
+
+            const matches = await getAllMatches();
+
+            container.innerHTML = '';
+
+            if (matches.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666;">Aucune désignation créée</p>';
+                return;
+            }
+
+            for (const match of matches) {
+                const card = document.createElement('div');
+                card.className = 'match-card';
+                
+                const arbitreCentral = await getUser(match.arbitreCentral);
+                const assistant1 = await getUser(match.assistant1);
+                const assistant2 = await getUser(match.assistant2);
+                const quatrieme = await getUser(match.quatrieme);
+                const superviseur = await getUser(match.superviseur);
+                
+                card.innerHTML = `
+                    <div class="match-header">
+                        <h3>${match.equipeA} vs ${match.equipeB}</h3>
+                    </div>
+                    <div class="match-info"><strong>Date:</strong> ${new Date(match.date).toLocaleString('fr-FR')}</div>
+                    <div class="match-info"><strong>Stade:</strong> ${match.stade}</div>
+                    <div class="match-info"><strong>Arbitre Central:</strong> ${getUserName(arbitreCentral)} - ${getStatusText(match.statuses[match.arbitreCentral])}</div>
+                    <div class="match-info"><strong>Assistant 1:</strong> ${getUserName(assistant1)} - ${getStatusText(match.statuses[match.assistant1])}</div>
+                    <div class="match-info"><strong>Assistant 2:</strong> ${getUserName(assistant2)} - ${getStatusText(match.statuses[match.assistant2])}</div>
+                    <div class="match-info"><strong>Quatrième Arbitre:</strong> ${getUserName(quatrieme)} - ${getStatusText(match.statuses[match.quatrieme])}</div>
+                    <div class="match-info"><strong>Superviseur:</strong> ${getUserName(superviseur)} - ${getStatusText(match.statuses[match.superviseur])}</div>
+                `;
+                container.appendChild(card);
+            }
+        }
+
+        function getRole(match, email) {
+            if (match.arbitreCentral === email) return 'Arbitre Central';
+            if (match.assistant1 === email) return 'Arbitre Assistant 1';
+            if (match.assistant2 === email) return 'Arbitre Assistant 2';
+            if (match.quatrieme === email) return 'Quatrième Arbitre';
+            if (match.superviseur === email) return 'Superviseur';
+            return '';
+        }
+
+        function getUserName(user) {
+            return user ? `${user.prenom} ${user.nom}` : 'Inconnu';
+        }
+
+        function getStatusText(status) {
+            if (status === 'en_attente') return '⏳ En attente';
+            if (status === 'accepte') return '✅ Accepté';
+            if (status === 'refuse') return '❌ Refusé';
+            return status;
+        }
+
+        async function respondMatch(matchId, response) {
+            const matches = await getAllMatches();
+            const match = matches.find(m => m.id === matchId);
+            
+            if (match) {
+                match.statuses[currentUser.email] = response;
+                await saveMatch(match);
+                alert(response === 'accepte' ? 'Match accepté !' : 'Match refusé. Le désignateur sera notifié.');
+                await loadUserMatches();
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('arbitreDashboard').classList.add('hidden');
+            document.getElementById('designateurDashboard').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('loginForm').reset();
+        }
+    </script>
+</body>
+</html>
